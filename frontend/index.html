@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SeedGuard AI – Seed Authenticity Detector</title>
+  <meta name="description" content="AI-powered agricultural seed authenticity detection using computer vision. Instantly verify if seeds are genuine or counterfeit." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- ── Ambient Background ────────────────── -->
+  <div class="ambient-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grain"></div>
+  </div>
+
+  <!-- ── Navigation ───────────────────────── -->
+  <nav class="navbar">
+    <div class="nav-brand">
+      <div class="brand-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+          <path d="M8 12h8M12 8v8"/>
+        </svg>
+      </div>
+      <span class="brand-name">SeedGuard<span class="brand-accent"> AI</span></span>
+    </div>
+    <div class="nav-pills">
+      <span class="nav-pill active">Detect</span>
+      <span class="nav-pill" id="nav-how">How It Works</span>
+      <span class="nav-pill" id="nav-about">About</span>
+    </div>
+    <div class="nav-status">
+      <div class="status-dot" id="status-dot"></div>
+      <span id="status-text">Connecting…</span>
+    </div>
+  </nav>
+
+  <!-- ── Hero ─────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-badge">
+      <span class="badge-dot"></span>
+      Computer Vision · Agricultural AI
+    </div>
+    <h1 class="hero-title">
+      Detect <span class="gradient-text">Counterfeit</span><br/>Seeds Instantly
+    </h1>
+    <p class="hero-sub">
+      Upload a seed image and our AI model will analyze color patterns, shape regularity,
+      texture uniformity, and surface quality to determine authenticity in seconds.
+    </p>
+    <div class="hero-stats">
+      <div class="stat-pill"><span class="stat-num">98.4%</span><span class="stat-label">Accuracy</span></div>
+      <div class="stat-pill"><span class="stat-num">&lt;2s</span><span class="stat-label">Inference</span></div>
+      <div class="stat-pill"><span class="stat-num">5+</span><span class="stat-label">Feature Vectors</span></div>
+    </div>
+  </section>
+
+  <!-- ── Main Detector ─────────────────────── -->
+  <main class="detector-container">
+
+    <!-- Upload Panel -->
+    <div class="panel upload-panel" id="upload-panel">
+      <div class="panel-header">
+        <div class="panel-icon upload-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <div>
+          <h2 class="panel-title">Upload Seed Image</h2>
+          <p class="panel-sub">PNG, JPG, JPEG, BMP, WebP · Max 10 MB</p>
+        </div>
+      </div>
+
+      <div class="drop-zone" id="drop-zone">
+        <input type="file" id="file-input" accept="image/*" hidden />
+        <div class="drop-content" id="drop-content">
+          <div class="drop-icon-wrap">
+            <div class="drop-icon-ring"></div>
+            <svg class="drop-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="3" width="18" height="18" rx="3"/>
+              <path d="M3 9l4-4 4 4 4-4 4 4"/>
+              <path d="M3 15l4 4 4-4 4 4 4-4"/>
+            </svg>
+          </div>
+          <p class="drop-title">Drag & Drop seed image here</p>
+          <p class="drop-or">or</p>
+          <button class="btn-browse" id="btn-browse">Browse Files</button>
+        </div>
+        <div class="drop-preview hidden" id="drop-preview">
+          <img id="preview-img" src="" alt="Preview" />
+          <div class="preview-info">
+            <span class="preview-name" id="preview-name"></span>
+            <span class="preview-size" id="preview-size"></span>
+          </div>
+          <button class="btn-clear" id="btn-clear">✕ Remove</button>
+        </div>
+      </div>
+
+      <div class="analyze-section">
+        <button class="btn-analyze" id="btn-analyze" disabled>
+          <span class="btn-text">Analyze Seed</span>
+          <div class="btn-loader hidden" id="btn-loader">
+            <div class="spinner"></div>
+          </div>
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+        </button>
+        <p class="analyze-note">AI model analyzes 5 feature vectors across color, shape &amp; texture</p>
+      </div>
+
+      <!-- Sample Seeds -->
+      <div class="sample-section">
+        <p class="sample-label">Try a sample image:</p>
+        <div class="sample-grid" id="sample-grid">
+          <div class="sample-card" data-type="wheat">
+            <div class="sample-thumb wheat-thumb">🌾</div>
+            <span>Wheat</span>
+          </div>
+          <div class="sample-card" data-type="maize">
+            <div class="sample-thumb maize-thumb">🌽</div>
+            <span>Maize</span>
+          </div>
+          <div class="sample-card" data-type="rice">
+            <div class="sample-thumb rice-thumb">🍚</div>
+            <span>Rice</span>
+          </div>
+          <div class="sample-card" data-type="soybean">
+            <div class="sample-thumb soybean-thumb">🫘</div>
+            <span>Soybean</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Results Panel -->
+    <div class="panel results-panel" id="results-panel">
+
+      <!-- Idle State -->
+      <div class="results-idle" id="results-idle">
+        <div class="idle-graphic">
+          <div class="idle-ring idle-ring-1"></div>
+          <div class="idle-ring idle-ring-2"></div>
+          <div class="idle-ring idle-ring-3"></div>
+          <svg class="idle-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.2">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          </svg>
+        </div>
+        <h3>Awaiting Analysis</h3>
+        <p>Upload a seed image and click <strong>Analyze Seed</strong> to get your authenticity report.</p>
+      </div>
+
+      <!-- Loading State -->
+      <div class="results-loading hidden" id="results-loading">
+        <div class="loading-visual">
+          <div class="scan-line"></div>
+          <div class="scan-img-wrap" id="scan-img-wrap">
+            <img id="scan-img" src="" alt="Scanning" />
+            <div class="scan-overlay"></div>
+          </div>
+        </div>
+        <h3 class="loading-title">Analyzing Seed…</h3>
+        <div class="loading-steps" id="loading-steps">
+          <div class="loading-step" id="step-1">
+            <div class="step-dot"></div><span>Preprocessing image</span>
+          </div>
+          <div class="loading-step" id="step-2">
+            <div class="step-dot"></div><span>Extracting color features</span>
+          </div>
+          <div class="loading-step" id="step-3">
+            <div class="step-dot"></div><span>Analyzing texture patterns</span>
+          </div>
+          <div class="loading-step" id="step-4">
+            <div class="step-dot"></div><span>Computing authenticity score</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Result State -->
+      <div class="results-content hidden" id="results-content">
+
+        <div class="result-header">
+          <div class="verdict-badge" id="verdict-badge">
+            <span id="verdict-icon"></span>
+            <span id="verdict-label"></span>
+          </div>
+          <div class="confidence-chip" id="confidence-chip"></div>
+                  <h1 id="finalResult"
+                  style="
+                    text-align:center;
+                    font-size:42px;
+                      margin-top:20px;
+                          font-weight:bold;">
+                    </h1>
+        </div>
+
+        <div class="score-section">
+          <div class="score-ring-wrap">
+            <svg class="score-ring" id="score-ring" viewBox="0 0 140 140">
+              <circle class="ring-bg" cx="70" cy="70" r="56"/>
+              <circle class="ring-fill" id="ring-fill" cx="70" cy="70" r="56"
+                stroke-dasharray="352" stroke-dashoffset="352"/>
+            </svg>
+            <div class="score-inner">
+              <span class="score-num" id="score-num">0</span>
+              <span class="score-pct">%</span>
+              <span class="score-label">Authentic</span>
+            </div>
+          </div>
+
+          <div class="score-meta">
+            <div class="meta-row">
+              <span class="meta-key">Filename</span>
+              <span class="meta-val" id="meta-filename">—</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-key">Verdict</span>
+              <span class="meta-val" id="meta-verdict">—</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-key">Confidence</span>
+              <span class="meta-val" id="meta-confidence">—</span>
+            </div>
+            <div class="meta-row">
+              <span class="meta-key">Decision Threshold</span>
+              <span class="meta-val">68%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Heatmap -->
+        <div class="heatmap-section">
+          <h3 class="section-title">
+            <svg viewBox="0 0 16 16" fill="currentColor"><circle cx="8" cy="8" r="7"/></svg>
+            Activation Heatmap
+          </h3>
+          <div class="heatmap-grid">
+            <div class="heatmap-box">
+              <p class="heatmap-caption">Original</p>
+              <img id="heatmap-original" src="" alt="Original seed" />
+            </div>
+            <div class="heatmap-box">
+              <p class="heatmap-caption">Feature Activation</p>
+              <img id="heatmap-img" src="" alt="Heatmap" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Feature Bars -->
+        <div class="features-section">
+          <h3 class="section-title">
+            <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="14" height="14" rx="2"/></svg>
+            Feature Analysis
+          </h3>
+          <div class="feature-bars" id="feature-bars"></div>
+        </div>
+
+        <!-- Radar Chart -->
+        <div class="radar-section">
+          <h3 class="section-title">
+            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="8,2 14,6 14,10 8,14 2,10 2,6"/>
+            </svg>
+            Feature Radar
+          </h3>
+          <div class="radar-wrap">
+            <canvas id="radar-canvas" width="260" height="260"></canvas>
+          </div>
+        </div>
+
+        <button class="btn-reset" id="btn-reset">
+          ↺ Analyze Another Seed
+        </button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ── How It Works ──────────────────────── -->
+  <section class="how-section" id="how-section">
+    <h2 class="section-heading">How It Works</h2>
+    <div class="steps-grid">
+      <div class="step-card">
+        <div class="step-num">01</div>
+        <div class="step-icon">📸</div>
+        <h3>Upload Image</h3>
+        <p>Drag & drop or browse for a clear seed photograph. Supports PNG, JPG, WebP and more.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">02</div>
+        <div class="step-icon">🔬</div>
+        <h3>Feature Extraction</h3>
+        <p>Our CV model extracts color histograms, edge sharpness, shape circularity, and surface texture features.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">03</div>
+        <div class="step-icon">🧠</div>
+        <h3>AI Inference</h3>
+        <p>A weighted fusion classifier combines all feature vectors and computes an authenticity probability score.</p>
+      </div>
+      <div class="step-card">
+        <div class="step-num">04</div>
+        <div class="step-icon">📊</div>
+        <h3>Visual Report</h3>
+        <p>Receive a verdict with an activation heatmap, bar chart breakdowns, and a radar feature profile.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ── Footer ────────────────────────────── -->
+  <footer class="footer">
+    <div class="footer-brand">SeedGuard <span class="brand-accent">AI</span></div>
+    <p class="footer-copy">© 2026 SeedGuard AI · Agricultural Computer Vision System</p>
+    <p class="footer-note">For research and demonstration purposes. Consult certified agronomists for commercial seed certification.</p>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
